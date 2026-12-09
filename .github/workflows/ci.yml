@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GOTOOLCHAIN: local
+  GOWORK: 'off'
+  OPAMROOT: /home/runner/opamroot
+  OPAMYES: '1'
+  # lean-go commit that regenerates the tracked IR byte for byte.
+  LEAN_GO_REV: f4e933ac6c60789dfa92b8ff410d8faab7a352a1
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: Lean -> C -> CompCert (Ubuntu)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Install pinned Lean release
+        run: |
+          archive="$RUNNER_TEMP/lean-4.36.0-linux.tar.zst"
+          curl --fail --location --retry 3 \
+            https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst \
+            --output "$archive"
+          printf '%s  %s\n' \
+            2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb \
+            "$archive" | sha256sum --check --strict
+          mkdir -p "$RUNNER_TEMP/lean"
+          tar --zstd -xf "$archive" -C "$RUNNER_TEMP/lean" --strip-components=1
+          printf '%s\n' "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
+      - name: Install opam
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q opam bubblewrap m4 libgmp-dev pkg-config
+      - name: Restore the CompCert switch
+        id: opam-cache
+        uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        with:
+          path: ${{ env.OPAMROOT }}
+          key: opam-${{ runner.os }}-${{ hashFiles('opam/lean-compcert.export', 'scripts/setup-compcert.sh') }}
+      - name: Build CompCert (pinned opam switch)
+        if: steps.opam-cache.outputs.cache-hit != 'true'
+        run: JOBS=4 scripts/setup-compcert.sh
+      - name: Put CompCert on PATH
+        run: |
+          eval "$(opam env --switch=lean-compcert)"
+          printf '%s\n' "$(dirname "$(command -v ccomp)")" >> "$GITHUB_PATH"
+          ccomp -version
+      - name: Emitter unit tests (primitives with cc and with ccomp)
+        run: |
+          go vet ./...
+          go test -count=1 ./...
+          LCC_CC=ccomp go test -count=1 -run Primitives -v ./internal/emitc
+      - name: Lean sources, proofs, contracts and axioms
+        run: make lean
+      - name: The tracked IR regenerates byte for byte with lean-go
+        run: |
+          go install "github.com/franchb/lean-go/cmd/lean-go@$LEAN_GO_REV"
+          LEAN_GO="$(go env GOPATH)/bin/lean-go" make ir
+          git diff --exit-code -- examples
+      - name: Validation reports and generated C are current
+        run: make generated-check
+      - name: Differential tests (Lean, ccomp, ccomp -interp, cc+sanitizers, kernel)
+        run: make diff
+      - name: Approach A (Lean's own C with CompCert)
+        run: make approach-a
