@@ -1,0 +1,5 @@
+Connection.enabled	exhaustive	space=30	vectors=30
+Connection.enabledEvents	exhaustive	space=6	vectors=6
+Connection.inState	exhaustive	space=42	vectors=42
+Connection.initialState	exhaustive	space=1	vectors=1
+Connection.stepResult	exhaustive	space=30	vectors=30

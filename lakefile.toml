@@ -1,0 +1,37 @@
+name = "lean-compcert"
+version = "0.1.0"
+defaultTargets = ["Clamp", "ClampProofs", "Turnstile", "TurnstileProofs", "Arith", "ArithProofs"]
+
+[[lean_lib]]
+name = "Clamp"
+srcDir = "examples/clamp/source"
+
+[[lean_lib]]
+name = "ClampProofs"
+srcDir = "examples/clamp/proof"
+roots = ["ClampContract", "ClampProofs"]
+
+[[lean_lib]]
+name = "Turnstile"
+srcDir = "examples/turnstile/source"
+
+[[lean_lib]]
+name = "TurnstileProofs"
+srcDir = "examples/turnstile/proof"
+roots = ["TurnstileContract", "TurnstileProofs"]
+
+[[lean_lib]]
+name = "Arith"
+srcDir = "examples/arith/source"
+
+[[lean_lib]]
+name = "ArithProofs"
+srcDir = "examples/arith/proof"
+roots = ["ArithContract", "ArithProofs"]
+
+# lean-go-fsm supplies the Connection statechart whose validated IR
+# examples/connection uses. Pinned to the commit the IR was taken from.
+[[require]]
+name = "lean-go-fsm"
+git = "https://github.com/franchb/lean-go-fsm"
+rev = "d144a97ed7b9ce6ca18943b31861ff06e7041d25"

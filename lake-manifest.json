@@ -1,0 +1,16 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages":
+ [{"url": "https://github.com/franchb/lean-go-fsm",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "d144a97ed7b9ce6ca18943b31861ff06e7041d25",
+   "name": "«lean-go-fsm»",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "d144a97ed7b9ce6ca18943b31861ff06e7041d25",
+   "inherited": false,
+   "configFile": "lakefile.toml"}],
+ "name": "«lean-compcert»",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

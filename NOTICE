@@ -1,0 +1,14 @@
+lean-compcert
+Copyright 2026 franchb <hello@franchb.com>
+
+Licensed under the Apache License, Version 2.0 (see LICENSE). This licence
+covers the code in this repository only.
+
+examples/clamp is copied from franchb/lean-go (Apache-2.0).
+examples/connection/ir is copied from franchb/lean-go-fsm (Apache-2.0).
+
+CompCert is NOT part of this repository and is not covered by this licence.
+It is installed separately through opam and is distributed under the INRIA
+Non-Commercial License Agreement (educational, research and evaluation use
+only; commercial use needs a licence from AbsInt), with some files
+dual-licensed under the GNU LGPL. See README.md, "CompCert licence".

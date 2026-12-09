@@ -1,0 +1,3 @@
+examples/*/c/** linguist-generated=true
+examples/*/test/** linguist-generated=true
+examples/*/ir/** linguist-generated=true
